@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>韓國代購進貨單</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --navy: #1a2233;
+    --navy-mid: #2c3a52;
+    --navy-light: #3d4f6e;
+    --coral: #e8634a;
+    --coral-light: #f7e8e5;
+    --gold: #c9a84c;
+    --gold-light: #fdf6e7;
+    --green: #3a8c6e;
+    --green-light: #e6f4ef;
+    --gray-bg: #f5f6f8;
+    --gray-line: #e8eaed;
+    --gray-text: #8a95a3;
+    --white: #ffffff;
+    --text: #1a2233;
+    --text-mid: #4a5568;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(26,34,51,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Noto Sans TC', -apple-system, sans-serif;
+    background: var(--gray-bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 90px;
+  }
+
+  /* ── Header ── */
+  .app-header {
+    background: var(--navy);
+    color: white;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px 10px;
+  }
+  .header-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .header-title h1 {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: white;
+  }
+  .header-title span {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .header-btn {
+    background: var(--coral);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: opacity 0.15s;
+  }
+  .header-btn:active { opacity: 0.8; }
+
+  /* ── Tab Bar ── */
+  .tab-bar {
+    display: flex;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.45);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 10px 4px 11px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    color: white;
+    border-bottom-color: var(--coral);
+  }
+
+  /* ── Summary Bar ── */
+  .summary-bar {
+    background: white;
+    margin: 12px 14px 0;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .sum-item {
+    text-align: center;
+    padding: 0 8px;
+  }
+  .sum-item + .sum-item {
+    border-left: 1px solid var(--gray-line);
+  }
+  .sum-label {
+    font-size: 10px;
+    color: var(--gray-text);
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+  }
+  .sum-value {
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text);
+  }
+  .sum-value.coral { color: var(--coral); }
+  .sum-value.green { color: var(--green); }
+
+  /* ── Filter Section ── */
+  .filter-section {
+    padding: 12px 14px 0;
+  }
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+  .filter-select, .filter-input {
+    flex: 1;
+    background: white;
+    border: 1px solid var(--gray-line);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a95a3' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+    cursor: pointer;
+  }
+  .filter-input {
+    background-image: none;
+    padding-right: 12px;
+    cursor: text;
+    type: date;
+  }
+  input[type="date"].filter-input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a95a3' stroke-width='2'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'%3E%3C/rect%3E%3Cline x1='16' y1='2' x2='16' y2='6'%3E%3C/line%3E%3Cline x1='8' y1='2' x2='8' y2='6'%3E%3C/line%3E%3Cline x1='3' y1='10' x2='21' y2='10'%3E%3C/line%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 32px;
+  }
+  .filter-clear {
+    background: var(--gray-bg);
+    border: 1px solid var(--gray-line);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-family: inherit;
+    color: var(--gray-text);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .filter-clear:active { opacity: 0.7; }
+
+  /* ── List Section ── */
+  .list-section {
+    padding: 12px 14px 0;
+  }
+  .list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .list-header-label {
+    font-size: 11px;
+    color: var(--gray-text);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .list-count {
+    font-size: 11px;
+    color: var(--gray-text);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ── Order Card ── */
+  .order-card {
+    background: white;
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+  .order-card:active { transform: scale(0.985); }
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    padding: 13px 14px 11px;
+    gap: 10px;
+  }
+  .store-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+    font-weight: 600;
+  }
+  .card-main { flex: 1; min-width: 0; }
+  .card-row1 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3px;
+  }
+  .card-store-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 160px;
+  }
+  .card-twn {
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--coral);
+  }
+  .card-row2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-meta {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .card-date {
+    font-size: 11px;
+    color: var(--gray-text);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .card-currency {
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .currency-krw { background: #eef3ff; color: #3b5bdb; }
+  .currency-usd { background: #e6f4ef; color: #2f7d57; }
+  .currency-cny { background: #fff4e0; color: #c07d00; }
+  .currency-twd { background: var(--gray-bg); color: var(--gray-text); }
+  .card-foreign {
+    font-size: 11px;
+    color: var(--gray-text);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .card-bottom {
+    border-top: 1px solid var(--gray-line);
+    padding: 8px 14px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .status-pill {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 99px;
+    letter-spacing: 0.02em;
+  }
+  .status-pending { background: var(--gold-light); color: #a07820; }
+  .status-received { background: var(--green-light); color: var(--green); }
+  .status-issue { background: #fee; color: #c0392b; }
+  .card-note {
+    font-size: 11px;
+    color: var(--gray-text);
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── Empty State ── */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--gray-text);
+  }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-title { font-size: 15px; font-weight: 500; color: var(--text-mid); margin-bottom: 6px; }
+  .empty-sub { font-size: 13px; line-height: 1.6; }
+
+  /* ── Bottom Nav ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 1px solid var(--gray-line);
+    display: flex;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .nav-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    gap: 3px;
+    color: var(--gray-text);
+    font-family: inherit;
+    font-size: 10px;
+    transition: color 0.15s;
+  }
+  .nav-btn.active { color: var(--coral); }
+  .nav-icon { font-size: 20px; line-height: 1; }
+
+  /* ── Modal / Drawer ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .modal-sheet {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 18px 18px 0 0;
+    z-index: 201;
+    max-height: 92vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .modal-sheet.open {
+    transform: translateY(0);
+  }
+  .sheet-handle {
+    width: 36px;
+    height: 4px;
+    background: var(--gray-line);
+    border-radius: 2px;
+    margin: 10px auto 0;
+  }
+  .sheet-header {
+    padding: 14px 18px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--gray-line);
+  }
+  .sheet-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .sheet-close {
+    background: var(--gray-bg);
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--text-mid);
+  }
+  .sheet-body {
+    padding: 16px 18px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0) + 24px);
+  }
+
+  /* ── Form Fields ── */
+  .form-group {
+    margin-bottom: 16px;
+  }
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-mid);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+  .form-label .required {
+    color: var(--coral);
+    margin-left: 2px;
+  }
+  .form-control {
+    width: 100%;
+    background: var(--gray-bg);
+    border: 1.5px solid var(--gray-line);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: var(--navy-light);
+    background: white;
+  }
+  select.form-control {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a95a3' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-color: var(--gray-bg);
+    padding-right: 36px;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .form-hint {
+    font-size: 11px;
+    color: var(--gray-text);
+    margin-top: 5px;
+  }
+  textarea.form-control {
+    resize: none;
+    height: 72px;
+  }
+
+  .form-btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .btn-primary {
+    flex: 1;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn-primary:active { opacity: 0.8; }
+  .btn-secondary {
+    background: var(--gray-bg);
+    color: var(--text-mid);
+    border: 1.5px solid var(--gray-line);
+    border-radius: 10px;
+    padding: 13px 18px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .btn-danger {
+    background: #fee;
+    color: #c0392b;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 18px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  /* ── Detail Sheet ── */
+  .detail-store-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .detail-store-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .detail-store-info h2 {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .detail-store-info p {
+    font-size: 12px;
+    color: var(--gray-text);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .detail-amount-box {
+    background: var(--gray-bg);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .detail-amount-left .label {
+    font-size: 11px;
+    color: var(--gray-text);
+    margin-bottom: 3px;
+  }
+  .detail-amount-left .value {
+    font-size: 22px;
+    font-weight: 600;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--coral);
+  }
+  .detail-amount-right {
+    text-align: right;
+  }
+  .detail-amount-right .label {
+    font-size: 11px;
+    color: var(--gray-text);
+    margin-bottom: 3px;
+  }
+  .detail-amount-right .value {
+    font-size: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text-mid);
+  }
+  .detail-rows table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .detail-rows td {
+    padding: 9px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--gray-line);
+  }
+  .detail-rows tr:last-child td {
+    border-bottom: none;
+  }
+  .detail-rows td:first-child {
+    color: var(--gray-text);
+    width: 35%;
+  }
+  .detail-rows td:last-child {
+    font-weight: 500;
+    text-align: right;
+  }
+
+  /* ── Stats View ── */
+  .stats-section {
+    padding: 12px 14px 0;
+  }
+  .stats-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .stats-card-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-text);
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .store-stat-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--gray-line);
+  }
+  .store-stat-row:last-child { border-bottom: none; }
+  .store-stat-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .store-stat-name {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .store-stat-count {
+    font-size: 11px;
+    color: var(--gray-text);
+    margin-right: 6px;
+  }
+  .store-stat-amount {
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--coral);
+  }
+  .bar-track {
+    height: 4px;
+    background: var(--gray-line);
+    border-radius: 2px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* ── Upload Drop Zone ── */
+  .upload-drop-zone {
+    border: 2px dashed var(--gray-line);
+    border-radius: var(--radius);
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--gray-bg);
+    position: relative;
+  }
+  .upload-drop-zone.drag-over {
+    border-color: var(--navy-light);
+    background: #eef2ff;
+  }
+  .upload-drop-zone input[type=file] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  .upload-icon { font-size: 32px; margin-bottom: 8px; }
+  .upload-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .upload-sub { font-size: 12px; color: var(--gray-text); line-height: 1.6; }
+  .upload-formats {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .fmt-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .fmt-xlsx { background: #e6f4ef; color: var(--green); }
+  .fmt-csv  { background: #eef3ff; color: #3b5bdb; }
+  .fmt-json { background: var(--gold-light); color: #a07820; }
+
+  /* ── Preview Table ── */
+  .preview-wrap {
+    margin-top: 14px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--gray-line);
+    display: none;
+  }
+  .preview-header {
+    background: var(--navy);
+    color: white;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .preview-table-wrap {
+    overflow-x: auto;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .preview-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    min-width: 480px;
+  }
+  .preview-table th {
+    background: var(--gray-bg);
+    padding: 7px 10px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-mid);
+    border-bottom: 1px solid var(--gray-line);
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+  }
+  .preview-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--gray-line);
+    white-space: nowrap;
+    color: var(--text);
+  }
+  .preview-table tr:last-child td { border-bottom: none; }
+  .preview-table tr:nth-child(even) td { background: var(--gray-bg); }
+  .row-ok td:first-child { border-left: 3px solid var(--green); }
+  .row-warn td:first-child { border-left: 3px solid var(--gold); }
+  .row-skip td:first-child { border-left: 3px solid #ddd; opacity: 0.5; }
+
+  .upload-actions {
+    display: none;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  /* ── OCR Spinner ── */
+  .ocr-spinner {
+    width: 20px; height: 20px; flex-shrink: 0;
+    border: 2.5px solid var(--gray-line);
+    border-top-color: var(--navy);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .ocr-thumb-row {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px;
+  }
+  .ocr-thumb {
+    width: 60px; height: 60px; object-fit: cover;
+    border-radius: 8px; border: 2px solid var(--gray-line);
+    position: relative;
+  }
+  .ocr-thumb-wrap { position: relative; display: inline-block; }
+  .ocr-thumb-badge {
+    position: absolute; top: -5px; right: -5px;
+    width: 18px; height: 18px; border-radius: 50%;
+    font-size: 10px; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; border: 2px solid white;
+  }
+  .badge-ok { background: var(--green); color: white; }
+  .badge-spin { background: var(--navy); color: white; }
+  .badge-err { background: var(--coral); color: white; }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--navy);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 500;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* hide/show views */
+  .view { display: none; }
+  .view.active { display: block; }
+</style>
+</head>
+<body>
+
+<!-- App Header -->
+<header class="app-header">
+  <div class="header-top">
+    <div class="header-title">
+      <h1>🇰🇷 代購進貨單</h1>
+      <span id="totalCount">0 筆</span>
+    </div>
+    <button class="header-btn" onclick="openAddSheet()">＋ 新增</button>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchView('list', this)">📋 明細列表</button>
+    <button class="tab-btn" onclick="switchView('stats', this)">📊 統計分析</button>
+    <button class="tab-btn" onclick="switchView('export', this)">📤 匯出</button>
+  </div>
+</header>
+
+<!-- ────────────── LIST VIEW ────────────── -->
+<div id="view-list" class="view active">
+  <!-- Summary -->
+  <div class="summary-bar">
+    <div class="sum-item">
+      <div class="sum-label">總台幣</div>
+      <div class="sum-value coral" id="sumTWD">0</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-label">筆數</div>
+      <div class="sum-value" id="sumCount">0</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-label">待收</div>
+      <div class="sum-value" id="sumPending" style="color:var(--gold)">0</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-section">
+    <div class="filter-row">
+      <select class="filter-select" id="filterCat" onchange="renderList()">
+        <option value="">🗂 全部分類</option>
+        <option value="dutyfree">🏪 韓國免稅店</option>
+        <option value="cn_shop">🧧 中國電商</option>
+        <option value="kr_shop">🚀 韓國網購</option>
+        <option value="line">💬 LINE</option>
+        <option value="travel">✈️ 旅遊</option>
+        <option value="local">🇹🇼 台灣本地</option>
+        <option value="service">🔧 服務費用</option>
+      </select>
+      <select class="filter-select" id="filterStore" onchange="renderList()">
+        <option value="">全部商家</option>
+      </select>
+    </div>
+    <div class="filter-row">
+      <select class="filter-select" id="filterStatus" onchange="renderList()">
+        <option value="">全部狀態</option>
+        <option value="pending">待收貨</option>
+        <option value="received">已收到</option>
+        <option value="issue">有問題</option>
+    <div class="filter-row">
+      <input type="date" class="filter-input filter-select" id="filterDateFrom" onchange="renderList()" placeholder="開始日期">
+      <span style="font-size:12px;color:var(--gray-text);flex-shrink:0;">至</span>
+      <input type="date" class="filter-input filter-select" id="filterDateTo" onchange="renderList()">
+      <button class="filter-clear" onclick="clearFilters()">清除</button>
+    </div>
+  </div>
+
+  <!-- List -->
+  <div class="list-section">
+    <div class="list-header">
+      <span class="list-header-label">進貨記錄</span>
+      <span class="list-count" id="listCount">0 筆</span>
+    </div>
+    <div id="orderList"></div>
+  </div>
+</div>
+
+<!-- ────────────── STATS VIEW ────────────── -->
+<div id="view-stats" class="view">
+  <div class="stats-section" id="statsContent"></div>
+</div>
+
+<!-- ────────────── EXPORT VIEW ────────────── -->
+<div id="view-export" class="view">
+  <div class="stats-section">
+
+    <!-- Upload Card -->
+    <div class="stats-card">
+      <div class="stats-card-title">📥 上傳信用卡明細</div>
+      <p style="font-size:12px;color:var(--text-mid);line-height:1.7;margin-bottom:12px;">上傳永豐銀行信用卡 Excel / CSV 明細，系統會自動辨識免稅店並歸類匯入。</p>
+
+      <div class="upload-drop-zone" id="dropZone"
+        ondragover="handleDragOver(event)"
+        ondragleave="handleDragLeave(event)"
+        ondrop="handleDrop(event)">
+        <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFileSelect(event)" id="uploadFileInput">
+        <div class="upload-icon">📂</div>
+        <div class="upload-title">點擊選擇或拖曳檔案至此</div>
+        <div class="upload-sub">支援永豐銀行信用卡明細 Excel 或 CSV</div>
+        <div class="upload-formats">
+          <span class="fmt-tag fmt-xlsx">XLSX</span>
+          <span class="fmt-tag fmt-xlsx">XLS</span>
+          <span class="fmt-tag fmt-csv">CSV</span>
+        </div>
+      </div>
+
+      <!-- Preview Table -->
+      <div class="preview-wrap" id="previewWrap">
+        <div class="preview-header">
+          <span id="previewTitle">解析結果</span>
+          <span id="previewBadge" style="font-size:11px;opacity:0.8"></span>
+        </div>
+        <div class="preview-table-wrap">
+          <table class="preview-table" id="previewTable"></table>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="upload-actions" id="uploadActions">
+        <button class="btn-secondary" onclick="resetUpload()">重新選擇</button>
+        <button class="btn-primary" id="confirmImportBtn" onclick="confirmImport()">確認匯入</button>
+      </div>
+    </div>
+
+    <!-- Image OCR Card -->
+    <div class="stats-card">
+      <div class="stats-card-title">📸 拍照辨識信用卡帳單</div>
+      <p style="font-size:12px;color:var(--text-mid);line-height:1.7;margin-bottom:12px;">上傳信用卡明細截圖，AI 會自動辨識交易內容並歸類到對應免稅店。</p>
+
+      <div class="upload-drop-zone" id="ocrDropZone"
+        ondragover="handleDragOver(event)"
+        ondragleave="handleDragLeave(event)"
+        ondrop="handleOcrDrop(event)">
+        <input type="file" accept="image/*" multiple onchange="handleOcrFileSelect(event)" id="ocrFileInput">
+        <div class="upload-icon">📷</div>
+        <div class="upload-title">點擊上傳或拖曳截圖</div>
+        <div class="upload-sub">可一次選多張，支援 PNG / JPG / HEIC<br>手機可直接拍照或選相簿</div>
+        <div class="upload-formats">
+          <span class="fmt-tag fmt-xlsx">PNG</span>
+          <span class="fmt-tag fmt-xlsx">JPG</span>
+          <span class="fmt-tag fmt-json">HEIC</span>
+        </div>
+      </div>
+
+      <!-- OCR Progress / Results -->
+      <div id="ocrStatus" style="display:none;margin-top:12px;">
+        <div id="ocrProgressWrap" style="display:none;">
+          <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--gray-bg);border-radius:10px;">
+            <div class="ocr-spinner"></div>
+            <div>
+              <div style="font-size:13px;font-weight:600;color:var(--text)" id="ocrProgressLabel">AI 分析中…</div>
+              <div style="font-size:11px;color:var(--gray-text);margin-top:2px" id="ocrProgressSub"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="ocrPreviewWrap" style="display:none;">
+          <div class="preview-wrap" style="display:block;margin-top:0;">
+            <div class="preview-header">
+              <span id="ocrPreviewTitle">辨識結果</span>
+              <span id="ocrPreviewBadge" style="font-size:11px;opacity:0.8"></span>
+            </div>
+            <div class="preview-table-wrap">
+              <table class="preview-table" id="ocrPreviewTable"></table>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:12px;">
+            <button class="btn-secondary" onclick="resetOcr()">重新選擇</button>
+            <button class="btn-primary" onclick="confirmOcrImport()">確認匯入</button>
+          </div>
+        </div>
+
+        <div id="ocrErrorWrap" style="display:none;padding:12px 14px;background:#fee;border-radius:10px;font-size:13px;color:#c0392b;" id="ocrError"></div>
+      </div>
+    </div>
+
+    <!-- Export Card -->
+    <div class="stats-card">
+      <div class="stats-card-title">匯出 / 備份</div>
+      <p style="font-size:13px;color:var(--text-mid);line-height:1.7;margin-bottom:16px;">將所有資料匯出為 JSON 或 CSV，可用於備份或轉移。</p>
+      <button class="btn-primary" onclick="exportJSON()" style="width:100%;margin-bottom:10px;">⬇ 下載 JSON 備份檔</button>
+      <button class="btn-primary" onclick="exportCSV()" style="width:100%;background:var(--green);margin-bottom:10px;">📊 下載 CSV（試算表）</button>
+      <label class="btn-secondary" style="display:block;text-align:center;cursor:pointer;">
+        ⬆ 匯入 JSON 備份
+        <input type="file" accept=".json" onchange="importJSON(event)" style="display:none">
+      </label>
+    </div>
+
+    <div class="stats-card">
+      <div class="stats-card-title">危險操作</div>
+      <button class="btn-danger" onclick="clearAllData()" style="width:100%;">🗑 清除所有資料</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Bottom Nav ── -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchView('list', null, this)">
+    <span class="nav-icon">📋</span>列表
+  </button>
+  <button class="nav-btn" onclick="switchView('stats', null, this)">
+    <span class="nav-icon">📊</span>統計
+  </button>
+  <button class="nav-btn" onclick="openAddSheet()">
+    <span class="nav-icon" style="background:var(--coral);color:white;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:2px;">＋</span>新增
+  </button>
+  <button class="nav-btn" onclick="switchView('export', null, this)">
+    <span class="nav-icon">📤</span>匯出
+  </button>
+</nav>
+
+<!-- ── Modal Overlay ── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeAllSheets()"></div>
+
+<!-- ── Add / Edit Sheet ── -->
+<div class="modal-sheet" id="addSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title" id="sheetTitle">新增進貨記錄</div>
+    <button class="sheet-close" onclick="closeAllSheets()">✕</button>
+  </div>
+  <div class="sheet-body">
+    <input type="hidden" id="editId">
+    <div class="form-group">
+      <label class="form-label">交易日期 <span class="required">*</span></label>
+      <input type="date" class="form-control" id="fDate">
+    </div>
+    <div class="form-group">
+      <label class="form-label">免稅店 <span class="required">*</span></label>
+      <select class="form-control" id="fStore">
+        <option value="">— 選擇免稅店 —</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">幣別 <span class="required">*</span></label>
+      <select class="form-control" id="fCurrency" onchange="toggleForeignField()">
+        <option value="TWD">TWD 台幣</option>
+        <option value="KRW">KRW 韓圜</option>
+        <option value="USD">USD 美金</option>
+        <option value="CNY">CNY 人民幣</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">台幣金額 <span class="required">*</span></label>
+        <input type="number" class="form-control" id="fAmountTWD" placeholder="0" inputmode="decimal">
+      </div>
+      <div class="form-group" id="foreignGroup">
+        <label class="form-label">外幣金額</label>
+        <input type="number" class="form-control" id="fAmountForeign" placeholder="0" inputmode="decimal">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">商品說明</label>
+      <input type="text" class="form-control" id="fDesc" placeholder="香水、保養品、包包…">
+    </div>
+    <div class="form-group">
+      <label class="form-label">狀態</label>
+      <select class="form-control" id="fStatus">
+        <option value="pending">待收貨</option>
+        <option value="received">已收到</option>
+        <option value="issue">有問題</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">備註</label>
+      <textarea class="form-control" id="fNote" placeholder="退稅、代購費、特殊說明…"></textarea>
+    </div>
+    <div class="form-btn-row" id="formBtns">
+      <button class="btn-secondary" onclick="closeAllSheets()">取消</button>
+      <button class="btn-primary" onclick="saveOrder()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Detail Sheet ── -->
+<div class="modal-sheet" id="detailSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-header">
+    <div class="sheet-title">進貨明細</div>
+    <button class="sheet-close" onclick="closeAllSheets()">✕</button>
+  </div>
+  <div class="sheet-body" id="detailBody"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════
+//  DATA LAYER
+// ══════════════════════════════════
+const STORAGE_KEY = 'korea_proxy_orders_v1';
+const STORES_KEY = 'korea_proxy_stores_v1';
+
+const DEFAULT_STORES = [
+  { id: 'shinsegae', name: '新世界免稅店', short: '新世', emoji: '🛍', color: '#2c3a52', bg: '#e8eaed' },
+  { id: 'shilla_main', name: '新羅免稅店', short: '新羅', emoji: '👑', color: '#7b3fa0', bg: '#f3e8ff' },
+  { id: 'ipark_shilla', name: 'I-PARK 新羅', short: 'IP', emoji: '🏨', color: '#2d5fa6', bg: '#dbeafe' },
+  { id: 'hyundai', name: '現代免稅店', short: '現代', emoji: '🏬', color: '#196f3d', bg: '#d4efdf' },
+  { id: 'lotte', name: '樂天免稅店', short: '樂天', emoji: '🎡', color: '#c0392b', bg: '#fde8e8' },
+  { id: 'lotte_shop', name: 'LOTTE SHOPPING', short: 'LS', emoji: '🛒', color: '#c0392b', bg: '#fee' },
+  { id: 'olive_young', name: 'Olive Young', short: 'OY', emoji: '🌿', color: '#27ae60', bg: '#d5f5e3' },
+  { id: 'lottemart', name: 'Lotte Mart', short: 'LM', emoji: '🛒', color: '#e74c3c', bg: '#fde8e8' },
+  { id: 'coupang', name: 'Coupang', short: 'CP', emoji: '🚀', color: '#e94e1b', bg: '#fde9e3' },
+  { id: 'jingdong', name: '京東 JD', short: 'JD', emoji: '📦', color: '#cc1111', bg: '#fee' },
+  { id: 'taobao', name: '淘寶 Taobao', short: 'TB', emoji: '🧧', color: '#f56000', bg: '#fff0e0' },
+  { id: 'panduo', name: '拼多多 Panduo', short: 'PD', emoji: '🎁', color: '#c0392b', bg: '#fde8e8' },
+  { id: 'other', name: '其他', short: '其他', emoji: '🏪', color: '#5d6d7e', bg: '#f0f3f5' },
+  { id: 'line_gift', name: 'LINE 禮物', short: 'LINE', emoji: '💬', color: '#27ae60', bg: '#d5f5e3', cat: 'line' },
+  { id: 'agoda', name: 'Agoda 訂房', short: 'AG', emoji: '🏨', color: '#003580', bg: '#dbeafe', cat: 'travel' },
+  { id: 'kuoyu', name: '酷遊天', short: 'KY', emoji: '✈️', color: '#1a6faf', bg: '#e0f0ff', cat: 'travel' },
+  { id: 'google_svc', name: 'Google 服務', short: 'GG', emoji: '🔍', color: '#4285f4', bg: '#e8f0fe', cat: 'service' },
+  { id: 'insurance', name: '保險', short: '保險', emoji: '🛡', color: '#5d6d7e', bg: '#f0f3f5', cat: 'local' },
+  { id: 'yahoo_shop', name: 'Yahoo 購物', short: 'YH', emoji: '🛒', color: '#7B0099', bg: '#f3e8ff', cat: 'local' },
+  { id: 'shrimp', name: '蝦皮購物', short: '蝦皮', emoji: '🦐', color: '#ee4d2d', bg: '#fde8e8', cat: 'local' },
+  { id: 'local_tw', name: '台灣本地', short: '台灣', emoji: '🇹🇼', color: '#1a5c8a', bg: '#dbeafe', cat: 'local' },
+];
+
+let orders = [];
+let stores = [];
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    orders = raw ? JSON.parse(raw) : [];
+  } catch { orders = []; }
+  try {
+    const raw = localStorage.getItem(STORES_KEY);
+    stores = raw ? JSON.parse(raw) : [...DEFAULT_STORES];
+  } catch { stores = [...DEFAULT_STORES]; }
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+}
+
+function getStore(id) {
+  return stores.find(s => s.id === id) || stores.find(s => s.id === 'other');
+}
+
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+// ══════════════════════════════════
+//  INIT
+// ══════════════════════════════════
+function init() {
+  loadData();
+  autoImportIfEmpty();
+  populateStoreSelects();
+  setDefaultDate();
+  renderList();
+  renderStats();
+}
+
+function setDefaultDate() {
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById('fDate').value = today;
+}
+
+function populateStoreSelects() {
+  const fStore = document.getElementById('fStore');
+  const filterStore = document.getElementById('filterStore');
+  fStore.innerHTML = '<option value="">— 選擇商家 —</option>';
+  filterStore.innerHTML = '<option value="">全部商家</option>';
+  const catLabels = {dutyfree:'🏪 韓國免稅店',cn_shop:'🧧 中國電商',kr_shop:'🚀 韓國網購',line:'💬 LINE',travel:'✈️ 旅遊',local:'🇹🇼 台灣本地',service:'🔧 其他服務'};
+  const grouped = {};
+  stores.forEach(s => {
+    const cat = getStoreCat(s.id);
+    if (!grouped[cat]) grouped[cat] = [];
+    grouped[cat].push(s);
+  });
+  const catOrder = ['dutyfree','cn_shop','kr_shop','line','travel','local','service'];
+  catOrder.forEach(cat => {
+    if (!grouped[cat]) return;
+    const label = catLabels[cat] || cat;
+    const og1 = document.createElement('optgroup'); og1.label = label;
+    const og2 = document.createElement('optgroup'); og2.label = label;
+    grouped[cat].forEach(s => {
+      const opt1 = new Option(s.emoji + ' ' + s.name, s.id); og1.appendChild(opt1);
+      const opt2 = new Option(s.emoji + ' ' + s.name, s.id); og2.appendChild(opt2);
+    });
+    fStore.appendChild(og1);
+    filterStore.appendChild(og2);
+  });
+}
+
+// ══════════════════════════════════
+//  VIEWS
+// ══════════════════════════════════
+let activeView = 'list';
+function switchView(name, tabEl, navEl) {
+  activeView = name;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (tabEl) tabEl.classList.add('active');
+  if (navEl) navEl.classList.add('active');
+  if (name === 'stats') renderStats();
+}
+
+// ══════════════════════════════════
+//  FILTER & RENDER LIST
+// ══════════════════════════════════
+const CAT_MAP = {
+  dutyfree: ['shinsegae','shilla_main','ipark_shilla','hyundai','lotte','lotte_shop','olive_young','lottemart'],
+  cn_shop:  ['taobao','jingdong','panduo'],
+  kr_shop:  ['coupang'],
+  line:     ['line_gift'],
+  travel:   ['agoda','kuoyu'],
+  local:    ['insurance','yahoo_shop','shrimp','local_tw'],
+  service:  ['google_svc','other'],
+};
+
+function getStoreCat(storeId) {
+  for (const [cat, ids] of Object.entries(CAT_MAP)) {
+    if (ids.includes(storeId)) return cat;
+  }
+  return 'service';
+}
+
+function getFilters() {
+  return {
+    cat: document.getElementById('filterCat').value,
+    store: document.getElementById('filterStore').value,
+    status: document.getElementById('filterStatus').value,
+    dateFrom: document.getElementById('filterDateFrom').value,
+    dateTo: document.getElementById('filterDateTo').value,
+  };
+}
+
+function clearFilters() {
+  document.getElementById('filterCat').value = '';
+  document.getElementById('filterStore').value = '';
+  document.getElementById('filterStatus').value = '';
+  document.getElementById('filterDateFrom').value = '';
+  document.getElementById('filterDateTo').value = '';
+  renderList();
+}
+
+function getFiltered() {
+  const f = getFilters();
+  return orders.filter(o => {
+    if (f.cat && CAT_MAP[f.cat] && !CAT_MAP[f.cat].includes(o.storeId)) return false;
+    if (f.store && o.storeId !== f.store) return false;
+    if (f.status && o.status !== f.status) return false;
+    if (f.dateFrom && o.date < f.dateFrom) return false;
+    if (f.dateTo && o.date > f.dateTo) return false;
+    return true;
+  }).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+}
+
+function renderList() {
+  const filtered = getFiltered();
+  const container = document.getElementById('orderList');
+  document.getElementById('totalCount').textContent = orders.length + ' 筆';
+  document.getElementById('listCount').textContent = filtered.length + ' 筆';
+
+  // summary
+  const totalTWD = filtered.reduce((s, o) => s + (o.amountTWD > 0 ? o.amountTWD : 0), 0);
+  const pendingCount = filtered.filter(o => o.status === 'pending').length;
+  document.getElementById('sumTWD').textContent = 'NT$' + totalTWD.toLocaleString();
+  document.getElementById('sumCount').textContent = filtered.length;
+  document.getElementById('sumPending').textContent = pendingCount;
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-title">沒有符合的記錄</div>
+      <div class="empty-sub">調整篩選條件或點右上角「+ 新增」<br>開始記錄進貨明細</div>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(o => {
+    const store = getStore(o.storeId);
+    const statusMap = {
+      pending: ['status-pending', '待收貨'],
+      received: ['status-received', '已收到'],
+      issue: ['status-issue', '有問題'],
+    };
+    const [statusClass, statusLabel] = statusMap[o.status] || statusMap.pending;
+    const currClass = { KRW:'currency-krw', USD:'currency-usd', CNY:'currency-cny', TWD:'currency-twd' }[o.currency] || 'currency-twd';
+    const foreignStr = o.currency !== 'TWD' && o.amountForeign
+      ? `<span class="card-currency ${currClass}">${o.currency}</span><span class="card-foreign">${Number(o.amountForeign).toLocaleString()}</span>`
+      : `<span class="card-currency currency-twd">TWD</span>`;
+
+    return `<div class="order-card" onclick="openDetail('${o.id}')">
+      <div class="card-top">
+        <div class="store-icon" style="background:${store.bg};color:${store.color}">${store.short}</div>
+        <div class="card-main">
+          <div class="card-row1">
+            <div class="card-store-name">${store.emoji} ${store.name}</div>
+            <div class="card-twn">${o.amountTWD > 0 ? 'NT$' + Number(o.amountTWD).toLocaleString() : o.amountTWD < 0 ? '−NT$'+Math.abs(o.amountTWD).toLocaleString() : '-'}</div>
+          </div>
+          <div class="card-row2">
+            <div class="card-meta">
+              <span class="card-date">${o.date}</span>
+              ${foreignStr}
+            </div>
+          </div>
+          ${o.desc ? `<div style="font-size:12px;color:var(--text-mid);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.desc}</div>` : ''}
+        </div>
+      </div>
+      <div class="card-bottom">
+        <span class="status-pill ${statusClass}">${statusLabel}</span>
+        ${o.note ? `<span class="card-note">${o.note}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════
+//  STATS
+// ══════════════════════════════════
+function renderStats() {
+  const positiveOrders = orders.filter(o => o.amountTWD > 0);
+  const totalTWD = positiveOrders.reduce((s, o) => s + o.amountTWD, 0);
+
+  // per store
+  const storeMap = {};
+  orders.forEach(o => {
+    if (!storeMap[o.storeId]) storeMap[o.storeId] = { total: 0, count: 0 };
+    if (o.amountTWD > 0) storeMap[o.storeId].total += o.amountTWD;
+    storeMap[o.storeId].count++;
+  });
+
+  const storeRows = Object.entries(storeMap)
+    .sort((a, b) => b[1].total - a[1].total)
+    .map(([sid, data]) => {
+      const store = getStore(sid);
+      const pct = totalTWD > 0 ? (data.total / totalTWD * 100) : 0;
+      return `<div class="store-stat-row">
+        <div class="store-stat-icon" style="background:${store.bg};color:${store.color}">${store.short}</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="store-stat-name">${store.emoji} ${store.name}</span>
+            <span class="store-stat-amount">NT$${data.total.toLocaleString()}</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${store.color}"></div></div>
+        </div>
+        <span class="store-stat-count" style="margin-left:6px">${data.count}筆</span>
+      </div>`;
+    }).join('');
+
+  // currency breakdown
+  const currMap = {};
+  orders.forEach(o => {
+    if (o.currency !== 'TWD' && o.amountForeign > 0) {
+      if (!currMap[o.currency]) currMap[o.currency] = 0;
+      currMap[o.currency] += Number(o.amountForeign);
+    }
+  });
+  const currColors = { KRW: '#3b5bdb', USD: '#2f7d57', CNY: '#c07d00' };
+  const currRows = Object.entries(currMap).map(([c, v]) =>
+    `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-line);font-size:13px">
+      <span style="color:var(--text-mid)">${c}</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-weight:600;color:${currColors[c]||'#555'}">${v.toLocaleString(undefined,{maximumFractionDigits:2})}</span>
+    </div>`
+  ).join('');
+
+  // status
+  const statusCounts = { pending: 0, received: 0, issue: 0 };
+  orders.forEach(o => { if (statusCounts[o.status] !== undefined) statusCounts[o.status]++; });
+
+  document.getElementById('statsContent').innerHTML = `
+    <div class="stats-card">
+      <div class="stats-card-title">總覽</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        <div style="background:var(--gray-bg);border-radius:8px;padding:12px 10px;text-align:center">
+          <div style="font-size:10px;color:var(--gray-text);margin-bottom:4px">總台幣</div>
+          <div style="font-size:15px;font-weight:600;font-family:'IBM Plex Mono',monospace;color:var(--coral)">NT$${totalTWD.toLocaleString()}</div>
+        </div>
+        <div style="background:var(--gray-bg);border-radius:8px;padding:12px 10px;text-align:center">
+          <div style="font-size:10px;color:var(--gray-text);margin-bottom:4px">記錄筆數</div>
+          <div style="font-size:15px;font-weight:600;font-family:'IBM Plex Mono',monospace">${orders.length}</div>
+        </div>
+        <div style="background:var(--gray-bg);border-radius:8px;padding:12px 10px;text-align:center">
+          <div style="font-size:10px;color:var(--gray-text);margin-bottom:4px">免稅店數</div>
+          <div style="font-size:15px;font-weight:600;font-family:'IBM Plex Mono',monospace">${Object.keys(storeMap).length}</div>
+        </div>
+      </div>
+    </div>
+    ${storeRows ? `<div class="stats-card"><div class="stats-card-title">各免稅店消費</div>${storeRows}</div>` : ''}
+    ${currRows ? `<div class="stats-card"><div class="stats-card-title">外幣總計</div>${currRows}</div>` : ''}
+    <div class="stats-card">
+      <div class="stats-card-title">狀態分佈</div>
+      <div style="display:flex;gap:8px">
+        <div style="flex:1;background:var(--gold-light);border-radius:8px;padding:12px;text-align:center">
+          <div style="font-size:20px;font-weight:700;color:#a07820">${statusCounts.pending}</div>
+          <div style="font-size:11px;color:#a07820;margin-top:2px">待收貨</div>
+        </div>
+        <div style="flex:1;background:var(--green-light);border-radius:8px;padding:12px;text-align:center">
+          <div style="font-size:20px;font-weight:700;color:var(--green)">${statusCounts.received}</div>
+          <div style="font-size:11px;color:var(--green);margin-top:2px">已收到</div>
+        </div>
+        <div style="flex:1;background:#fee;border-radius:8px;padding:12px;text-align:center">
+          <div style="font-size:20px;font-weight:700;color:#c0392b">${statusCounts.issue}</div>
+          <div style="font-size:11px;color:#c0392b;margin-top:2px">有問題</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ══════════════════════════════════
+//  ADD / EDIT SHEET
+// ══════════════════════════════════
+function openAddSheet() {
+  document.getElementById('sheetTitle').textContent = '新增進貨記錄';
+  document.getElementById('editId').value = '';
+  document.getElementById('fDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('fStore').value = '';
+  document.getElementById('fCurrency').value = 'KRW';
+  document.getElementById('fAmountTWD').value = '';
+  document.getElementById('fAmountForeign').value = '';
+  document.getElementById('fDesc').value = '';
+  document.getElementById('fStatus').value = 'pending';
+  document.getElementById('fNote').value = '';
+  document.getElementById('formBtns').innerHTML = `
+    <button class="btn-secondary" onclick="closeAllSheets()">取消</button>
+    <button class="btn-primary" onclick="saveOrder()">儲存</button>`;
+  toggleForeignField();
+  openSheet('addSheet');
+}
+
+function openEditSheet(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  document.getElementById('sheetTitle').textContent = '編輯記錄';
+  document.getElementById('editId').value = id;
+  document.getElementById('fDate').value = o.date;
+  document.getElementById('fStore').value = o.storeId;
+  document.getElementById('fCurrency').value = o.currency;
+  document.getElementById('fAmountTWD').value = o.amountTWD;
+  document.getElementById('fAmountForeign').value = o.amountForeign || '';
+  document.getElementById('fDesc').value = o.desc || '';
+  document.getElementById('fStatus').value = o.status;
+  document.getElementById('fNote').value = o.note || '';
+  document.getElementById('formBtns').innerHTML = `
+    <button class="btn-danger" onclick="deleteOrder('${id}')">刪除</button>
+    <button class="btn-primary" onclick="saveOrder()">更新</button>`;
+  toggleForeignField();
+  closeAllSheets();
+  setTimeout(() => openSheet('addSheet'), 50);
+}
+
+function toggleForeignField() {
+  const cur = document.getElementById('fCurrency').value;
+  document.getElementById('foreignGroup').style.display = cur === 'TWD' ? 'none' : '';
+}
+
+function saveOrder() {
+  const date = document.getElementById('fDate').value;
+  const storeId = document.getElementById('fStore').value;
+  const currency = document.getElementById('fCurrency').value;
+  const amountTWD = parseFloat(document.getElementById('fAmountTWD').value);
+  const amountForeign = parseFloat(document.getElementById('fAmountForeign').value) || 0;
+  const desc = document.getElementById('fDesc').value.trim();
+  const status = document.getElementById('fStatus').value;
+  const note = document.getElementById('fNote').value.trim();
+  const editId = document.getElementById('editId').value;
+
+  if (!date || !storeId || isNaN(amountTWD)) {
+    showToast('請填寫日期、免稅店及台幣金額');
+    return;
+  }
+
+  if (editId) {
+    const idx = orders.findIndex(o => o.id === editId);
+    if (idx >= 0) {
+      orders[idx] = { ...orders[idx], date, storeId, currency, amountTWD, amountForeign, desc, status, note };
+    }
+  } else {
+    orders.push({ id: genId(), date, storeId, currency, amountTWD, amountForeign, desc, status, note, createdAt: Date.now() });
+  }
+
+  saveData();
+  renderList();
+  closeAllSheets();
+  showToast(editId ? '記錄已更新 ✓' : '已新增進貨記錄 ✓');
+}
+
+function deleteOrder(id) {
+  if (!confirm('確定要刪除這筆記錄？')) return;
+  orders = orders.filter(o => o.id !== id);
+  saveData();
+  renderList();
+  closeAllSheets();
+  showToast('已刪除');
+}
+
+// ══════════════════════════════════
+//  DETAIL SHEET
+// ══════════════════════════════════
+function openDetail(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  const store = getStore(o.storeId);
+  const statusMap = { pending: ['status-pending','待收貨'], received:['status-received','已收到'], issue:['status-issue','有問題'] };
+  const [sc, sl] = statusMap[o.status] || statusMap.pending;
+  const foreignRow = o.currency !== 'TWD' && o.amountForeign
+    ? `<tr><td>外幣金額</td><td>${o.currency} ${Number(o.amountForeign).toLocaleString()}</td></tr>` : '';
+
+  document.getElementById('detailBody').innerHTML = `
+    <div class="detail-store-header">
+      <div class="detail-store-icon" style="background:${store.bg};color:${store.color}">${store.emoji}</div>
+      <div class="detail-store-info">
+        <h2>${store.name}</h2>
+        <p>${o.date}</p>
+      </div>
+    </div>
+    <div class="detail-amount-box">
+      <div class="detail-amount-left">
+        <div class="label">台幣金額</div>
+        <div class="value">${o.amountTWD > 0 ? 'NT$'+Number(o.amountTWD).toLocaleString() : o.amountTWD < 0 ? '−NT$'+Math.abs(o.amountTWD).toLocaleString() : 'NT$0'}</div>
+      </div>
+      ${o.currency !== 'TWD' && o.amountForeign ? `<div class="detail-amount-right"><div class="label">${o.currency}</div><div class="value">${Number(o.amountForeign).toLocaleString()}</div></div>` : ''}
+    </div>
+    <div class="detail-rows">
+      <table>
+        <tr><td>狀態</td><td><span class="status-pill ${sc}">${sl}</span></td></tr>
+        <tr><td>幣別</td><td>${o.currency}</td></tr>
+        ${foreignRow}
+        ${o.desc ? `<tr><td>商品說明</td><td>${o.desc}</td></tr>` : ''}
+        ${o.note ? `<tr><td>備註</td><td>${o.note}</td></tr>` : ''}
+        <tr><td>建立時間</td><td style="font-size:11px;color:var(--gray-text)">${new Date(o.createdAt).toLocaleString('zh-TW')}</td></tr>
+      </table>
+    </div>
+    <div class="form-btn-row" style="margin-top:20px">
+      <button class="btn-secondary" onclick="closeAllSheets()">關閉</button>
+      <button class="btn-primary" onclick="openEditSheet('${o.id}')">編輯</button>
+    </div>`;
+  openSheet('detailSheet');
+}
+
+// ══════════════════════════════════
+//  SHEET CONTROL
+// ══════════════════════════════════
+function openSheet(id) {
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeAllSheets() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.querySelectorAll('.modal-sheet').forEach(s => s.classList.remove('open'));
+  document.body.style.overflow = '';
+}
+
+// ══════════════════════════════════
+//  EXPORT / IMPORT
+// ══════════════════════════════════
+function exportJSON() {
+  const data = { orders, stores, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `korea-proxy-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('JSON 已下載 ✓');
+}
+
+function exportCSV() {
+  const headers = ['交易日期','免稅店','台幣金額','幣別','外幣金額','商品說明','狀態','備註'];
+  const rows = orders.map(o => {
+    const store = getStore(o.storeId);
+    const statusMap = { pending:'待收貨', received:'已收到', issue:'有問題' };
+    return [o.date, store.name, o.amountTWD, o.currency, o.amountForeign || '', o.desc || '', statusMap[o.status] || '', o.note || '']
+      .map(v => `"${String(v).replace(/"/g,'""')}"`).join(',');
+  });
+  const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `korea-proxy-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV 已下載 ✓');
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.orders && Array.isArray(data.orders)) {
+        if (!confirm(`即將匯入 ${data.orders.length} 筆記錄（將合併現有資料）。確定？`)) return;
+        const existingIds = new Set(orders.map(o => o.id));
+        data.orders.forEach(o => { if (!existingIds.has(o.id)) orders.push(o); });
+        saveData();
+        renderList();
+        showToast(`已匯入 ${data.orders.length} 筆 ✓`);
+      }
+    } catch { showToast('檔案格式錯誤'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function clearAllData() {
+  if (!confirm('確定要清除所有資料？此操作無法復原！')) return;
+  orders = [];
+  saveData();
+  renderList();
+  showToast('已清除所有資料');
+}
+
+// ══════════════════════════════════
+//  XLSX / CSV UPLOAD
+// ══════════════════════════════════
+let pendingImportRows = [];
+
+function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+function handleDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+function handleDrop(e) {
+  e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) processUploadFile(file);
+}
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processUploadFile(file);
+  e.target.value = '';
+}
+
+function processUploadFile(file) {
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.json')) { importJSONFile(file); return; }
+  if (name.endsWith('.csv')) { parseCSVFile(file); return; }
+  if (name.endsWith('.xlsx') || name.endsWith('.xls')) { parseXLSXFile(file); return; }
+  showToast('不支援的檔案格式');
+}
+
+function parseCSVFile(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const text = ev.target.result;
+    const lines = text.split('\n').map(l => l.split(',').map(c => c.trim().replace(/^"|"$/g,'')));
+    const rows = classifyRows(lines);
+    showUploadPreview(rows);
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+function parseXLSXFile(file) {
+  // Load SheetJS from CDN dynamically
+  if (typeof XLSX === 'undefined') {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = () => doParseXLSX(file);
+    s.onerror = () => showToast('無法載入 XLSX 解析器，請確認網路連線');
+    document.head.appendChild(s);
+  } else {
+    doParseXLSX(file);
+  }
+}
+
+function doParseXLSX(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const wb = XLSX.read(ev.target.result, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false });
+      const classified = classifyRows(rows);
+      showUploadPreview(classified);
+    } catch(e) { showToast('檔案解析失敗：' + e.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// Smart row classifier — matches SinoPac bank statement format
+function classifyRows(rows) {
+  const results = [];
+  for (const row of rows) {
+    if (!row || row.length < 2) continue;
+    const col0 = String(row[0] || '').trim();
+    // Date detection: 2026/05/13 or 2026-05-13
+    if (!/^\d{4}[\/\-]\d{2}[\/\-]\d{2}$/.test(col0)) continue;
+
+    const date = col0.replace(/\//g, '-');
+    const desc = String(row[2] || row[1] || '').trim();
+    const twdRaw = parseFloat(String(row[3] || row[4] || '0').replace(/,/g,''));
+    if (!desc || isNaN(twdRaw)) continue;
+
+    const currency = String(row[5] || 'TWD').trim() || 'TWD';
+    const foreignRaw = parseFloat(String(row[6] || '0').replace(/,/g,'')) || 0;
+
+    const storeId = guessStoreId(desc);
+    const isRefund = twdRaw < 0;
+    results.push({
+      date, desc, amountTWD: twdRaw,
+      currency: currency === 'TWD' ? 'TWD' : currency,
+      amountForeign: foreignRaw,
+      storeId,
+      status: isRefund ? 'received' : 'pending',
+      note: isRefund ? '退刷/退款' : '',
+      _skip: storeId === '__skip'
+    });
+  }
+  return results;
+}
+
+function guessStoreId(desc) {
+  const d = desc.toUpperCase();
+  if (/SHINSEGAE|신세계/.test(d)) return 'shinsegae';
+  if (/I.PARK.*SHILLA|아이파크/.test(d)) return 'ipark_shilla';
+  if (/SHILLA|신라/.test(d)) return 'shilla_main';
+  if (/HYUNDAI|현대/.test(d)) return 'hyundai';
+  if (/KRP.LOTTE|LOTTEDFS/.test(d)) return 'lotte';
+  if (/LOTTESHOPPING/.test(d)) return 'lotte_shop';
+  if (/LOTTEMART/.test(d)) return 'lottemart';
+  if (/OLIVE.YOUNG/.test(d)) return 'olive_young';
+  if (/COUPANG|쿠팡|酷澎/.test(d)) return 'coupang';
+  if (/JINGDONG|JD\./.test(d)) return 'jingdong';
+  if (/TAOBAO/.test(d)) return 'taobao';
+  if (/PANDUO|PINDUODUO|WEIXIN/.test(d)) return 'panduo';
+  if (/LINE.*(禮物|GIFT)|連加.*LINE|連支.*LINE/.test(d)) return 'line_gift';
+  if (/AGODA/.test(d)) return 'agoda';
+  if (/酷遊天/.test(d)) return 'kuoyu';
+  if (/GOOGLE/.test(d)) return 'google_svc';
+  if (/保險/.test(d)) return 'insurance';
+  if (/YAHOO|雅虎/.test(d)) return 'yahoo_shop';
+  if (/蝦皮|SHOPEE/.test(d)) return 'shrimp';
+  if (/國外交易服務費|FOREIGN.*FEE/.test(d) && !/DUTY|SHILLA|LOTTE|SHINSEGAE/.test(d)) return '__skip';
+  return 'local_tw';
+}
+
+function showUploadPreview(rows) {
+  pendingImportRows = rows;
+  const valid = rows.filter(r => !r._skip);
+  const skipped = rows.filter(r => r._skip);
+
+  document.getElementById('previewTitle').textContent = '解析結果';
+  document.getElementById('previewBadge').textContent = `✓ ${valid.length} 筆  略過 ${skipped.length} 筆`;
+  document.getElementById('previewWrap').style.display = 'block';
+  document.getElementById('uploadActions').style.display = 'flex';
+
+  const tbody = document.getElementById('previewTable');
+  tbody.innerHTML = `<thead><tr>
+    <th>日期</th><th>說明</th><th>台幣</th><th>幣別/外幣</th><th>歸類</th>
+  </tr></thead>` + rows.map(r => {
+    const store = getStore(r.storeId);
+    const cls = r._skip ? 'row-skip' : r.storeId === 'other' ? 'row-warn' : 'row-ok';
+    const foreignStr = r.currency !== 'TWD' && r.amountForeign ? `${r.currency} ${r.amountForeign.toLocaleString()}` : '';
+    return `<tr class="${cls}">
+      <td>${r.date}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis">${r.desc}</td>
+      <td style="text-align:right;font-family:'IBM Plex Mono',monospace;color:${r.amountTWD<0?'var(--coral)':'inherit'}">${r.amountTWD.toLocaleString()}</td>
+      <td>${foreignStr}</td>
+      <td>${r._skip ? '略過' : store.emoji + ' ' + store.name}</td>
+    </tr>`;
+  }).join('');
+}
+
+function confirmImport() {
+  const toImport = pendingImportRows.filter(r => !r._skip);
+  const existingIds = new Set(orders.map(o => o.id));
+  let added = 0;
+  toImport.forEach(r => {
+    const id = genId();
+    if (!existingIds.has(id)) {
+      orders.push({ id, date: r.date, storeId: r.storeId, currency: r.currency,
+        amountTWD: r.amountTWD, amountForeign: r.amountForeign, desc: r.desc,
+        status: r.status, note: r.note, createdAt: Date.now() + added });
+      added++;
+    }
+  });
+  saveData();
+  renderList();
+  resetUpload();
+  showToast(`已匯入 ${added} 筆記錄 ✓`);
+  switchView('list', null, document.querySelector('.nav-btn'));
+}
+
+function resetUpload() {
+  document.getElementById('previewWrap').style.display = 'none';
+  document.getElementById('uploadActions').style.display = 'none';
+  document.getElementById('uploadFileInput').value = '';
+  pendingImportRows = [];
+}
+
+function importJSONFile(file) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.orders && Array.isArray(data.orders)) {
+        if (!confirm(`即將匯入 ${data.orders.length} 筆記錄（合併）。確定？`)) return;
+        const existingIds = new Set(orders.map(o => o.id));
+        data.orders.forEach(o => { if (!existingIds.has(o.id)) orders.push(o); });
+        saveData(); renderList();
+        showToast(`已匯入 ${data.orders.length} 筆 ✓`);
+      }
+    } catch { showToast('JSON 格式錯誤'); }
+  };
+  reader.readAsText(file);
+}
+
+// ══════════════════════════════════
+//  IMAGE OCR via Claude API
+// ══════════════════════════════════
+let ocrPendingRows = [];
+let ocrQueue = [];
+let ocrResults = [];
+
+function handleOcrDrop(e) {
+  e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+  const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+  if (files.length) processOcrFiles(files);
+}
+function handleOcrFileSelect(e) {
+  const files = Array.from(e.target.files).filter(f => f.type.startsWith('image/'));
+  if (files.length) processOcrFiles(files);
+  e.target.value = '';
+}
+
+async function processOcrFiles(files) {
+  ocrResults = [];
+  ocrQueue = files;
+  document.getElementById('ocrStatus').style.display = 'block';
+  document.getElementById('ocrProgressWrap').style.display = 'block';
+  document.getElementById('ocrPreviewWrap').style.display = 'none';
+  document.getElementById('ocrErrorWrap').style.display = 'none';
+
+  // Show thumbnail previews with loading badges
+  const thumbRow = document.createElement('div');
+  thumbRow.className = 'ocr-thumb-row';
+  thumbRow.id = 'ocrThumbRow';
+
+  files.forEach((f, i) => {
+    const url = URL.createObjectURL(f);
+    const wrap = document.createElement('div');
+    wrap.className = 'ocr-thumb-wrap';
+    wrap.id = 'thumb-wrap-' + i;
+    wrap.innerHTML = `<img class="ocr-thumb" src="${url}"><span class="ocr-thumb-badge badge-spin" id="thumb-badge-${i}">…</span>`;
+    thumbRow.appendChild(wrap);
+  });
+
+  const prog = document.getElementById('ocrProgressWrap');
+  // Remove old thumbs if any
+  const old = document.getElementById('ocrThumbRow');
+  if (old) old.remove();
+  prog.appendChild(thumbRow);
+
+  document.getElementById('ocrProgressLabel').textContent = `AI 辨識中 (0/${files.length})…`;
+  document.getElementById('ocrProgressSub').textContent = '正在分析信用卡明細截圖';
+
+  let allRows = [];
+  for (let i = 0; i < files.length; i++) {
+    document.getElementById('ocrProgressLabel').textContent = `AI 辨識中 (${i+1}/${files.length})…`;
+    document.getElementById('ocrProgressSub').textContent = files[i].name;
+    try {
+      const rows = await ocrImageWithClaude(files[i]);
+      allRows = allRows.concat(rows);
+      document.getElementById('thumb-badge-' + i).textContent = '✓';
+      document.getElementById('thumb-badge-' + i).className = 'ocr-thumb-badge badge-ok';
+    } catch(e) {
+      document.getElementById('thumb-badge-' + i).textContent = '✕';
+      document.getElementById('thumb-badge-' + i).className = 'ocr-thumb-badge badge-err';
+    }
+  }
+
+  document.getElementById('ocrProgressWrap').style.display = 'none';
+
+  if (allRows.length === 0) {
+    const errEl = document.getElementById('ocrErrorWrap');
+    errEl.style.display = 'block';
+    errEl.textContent = '⚠️ 未能辨識到任何交易記錄，請確認圖片是否清晰或包含信用卡明細表格。';
+    return;
+  }
+
+  ocrPendingRows = allRows;
+  showOcrPreview(allRows);
+}
+
+async function ocrImageWithClaude(file) {
+  // Convert image to base64
+  const base64 = await fileToBase64(file);
+  const mediaType = file.type || 'image/jpeg';
+
+  const systemPrompt = `你是信用卡帳單 OCR 解析專家。請從圖片中提取所有交易記錄，只回傳 JSON 陣列，不要說任何其他文字。
+
+格式：
+[
+  {
+    "date": "2026-05-13",
+    "desc": "KCP_SHINSEGAE DUTY FREE_KSEOUL KR",
+    "amountTWD": 9164,
+    "currency": "KRW",
+    "amountForeign": 427405
+  }
+]
+
+規則：
+- date 格式一律 YYYY-MM-DD
+- amountTWD 是台幣欄位的數字（可為負數代表退款）
+- currency 從幣別欄讀取，若無則填 TWD
+- amountForeign 從消費金額欄讀取，若無則填 0
+- desc 從消費說明欄讀取原始英文內容
+- 跳過表頭、小計、說明文字，只取交易明細行
+- 「國外交易服務費」類的小額手續費行也要包含，desc 填原文
+- 若看不到數字或明細，回傳空陣列 []`;
+
+  const response = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 2000,
+      system: systemPrompt,
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
+          { type: 'text', text: '請解析這張信用卡明細截圖中的所有交易記錄。' }
+        ]
+      }]
+    })
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API 錯誤 ${response.status}`);
+  }
+
+  const data = await response.json();
+  const text = data.content.map(c => c.text || '').join('');
+  // Strip markdown fences
+  const clean = text.replace(/```json|```/g, '').trim();
+  const parsed = JSON.parse(clean);
+
+  // Classify store and add metadata
+  return parsed.map(r => ({
+    ...r,
+    storeId: guessStoreId(r.desc || ''),
+    status: (r.amountTWD < 0) ? 'received' : 'pending',
+    note: (r.amountTWD < 0) ? '退刷/退款' : '',
+    _skip: guessStoreId(r.desc || '') === '__skip'
+  }));
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => resolve(e.target.result.split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function showOcrPreview(rows) {
+  const valid = rows.filter(r => !r._skip);
+  const skipped = rows.filter(r => r._skip);
+
+  document.getElementById('ocrPreviewTitle').textContent = `AI 辨識結果`;
+  document.getElementById('ocrPreviewBadge').textContent = `✓ ${valid.length} 筆  略過 ${skipped.length} 筆`;
+  document.getElementById('ocrPreviewWrap').style.display = 'block';
+
+  const table = document.getElementById('ocrPreviewTable');
+  table.innerHTML = `<thead><tr>
+    <th>日期</th><th>說明</th><th>台幣</th><th>幣別/外幣</th><th>歸類</th>
+  </tr></thead>` + rows.map(r => {
+    const store = getStore(r.storeId);
+    const cls = r._skip ? 'row-skip' : r.storeId === 'other' ? 'row-warn' : 'row-ok';
+    const foreignStr = r.currency && r.currency !== 'TWD' && r.amountForeign
+      ? `${r.currency} ${Number(r.amountForeign).toLocaleString()}` : '';
+    return `<tr class="${cls}">
+      <td>${r.date}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis">${r.desc}</td>
+      <td style="text-align:right;font-family:'IBM Plex Mono',monospace;color:${r.amountTWD<0?'var(--coral)':'inherit'}">${Number(r.amountTWD).toLocaleString()}</td>
+      <td>${foreignStr}</td>
+      <td>${r._skip ? '<span style="color:var(--gray-text)">略過</span>' : store.emoji + ' ' + store.name}</td>
+    </tr>`;
+  }).join('');
+}
+
+function confirmOcrImport() {
+  const toImport = ocrPendingRows.filter(r => !r._skip);
+  let added = 0;
+  toImport.forEach(r => {
+    orders.push({
+      id: genId(),
+      date: r.date,
+      storeId: r.storeId,
+      currency: r.currency || 'TWD',
+      amountTWD: Number(r.amountTWD),
+      amountForeign: Number(r.amountForeign) || 0,
+      desc: r.desc,
+      status: r.status,
+      note: r.note,
+      createdAt: Date.now() + added
+    });
+    added++;
+  });
+  saveData();
+  renderList();
+  resetOcr();
+  showToast(`已匯入 ${added} 筆記錄 ✓`);
+  switchView('list', null, document.querySelector('.nav-btn'));
+}
+
+function resetOcr() {
+  ocrPendingRows = [];
+  document.getElementById('ocrStatus').style.display = 'none';
+  document.getElementById('ocrProgressWrap').style.display = 'none';
+  document.getElementById('ocrPreviewWrap').style.display = 'none';
+  document.getElementById('ocrErrorWrap').style.display = 'none';
+  document.getElementById('ocrFileInput').value = '';
+  const old = document.getElementById('ocrThumbRow');
+  if (old) old.remove();
+}
+
+// ══════════════════════════════════
+//  TOAST
+// ══════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+
+// ══════════════════════════════════
+//  AUTO-IMPORT FROM XLSX (first run)
+// ══════════════════════════════════
+function autoImportIfEmpty() {
+  const existing = localStorage.getItem('korea_proxy_orders_v1');
+  if (existing) {
+    try {
+      const arr = JSON.parse(existing);
+      if (arr.length > 0) return; // already has data
+    } catch {}
+  }
+  // Also inject non-dutyfree orders
+  const nonDutyFreeOrders = [{"id": "19711c7db80l1h9", "date": "2026-05-12", "storeId": "taobao", "currency": "CNY", "amountTWD": 231, "amountForeign": 50.0, "desc": "Alipay*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748000000000}, {"id": "19711c8ecf05b3f", "date": "2026-05-12", "storeId": "taobao", "currency": "CNY", "amountTWD": 420, "amountForeign": 91.0, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748000070000}, {"id": "19711c9fe6091e5", "date": "2026-05-17", "storeId": "taobao", "currency": "CNY", "amountTWD": 439, "amountForeign": 94.5, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748000140000}, {"id": "19711cb0fd0iynx", "date": "2026-05-17", "storeId": "taobao", "currency": "CNY", "amountTWD": 87, "amountForeign": 18.8, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748000210000}, {"id": "19711cc2140qb8y", "date": "2026-05-23", "storeId": "taobao", "currency": "CNY", "amountTWD": 190, "amountForeign": 41.0, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748000280000}, {"id": "19711cd32b08shm", "date": "2026-05-23", "storeId": "taobao", "currency": "CNY", "amountTWD": 155, "amountForeign": 33.5, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748000350000}, {"id": "19711ce442021je", "date": "2026-05-23", "storeId": "taobao", "currency": "CNY", "amountTWD": -155, "amountForeign": -33.5, "desc": "ALP*Taobao Shanghai CN (退款)", "status": "received", "note": "退款", "createdAt": 1748000420000}, {"id": "19711cf55906pxt", "date": "2026-05-24", "storeId": "taobao", "currency": "CNY", "amountTWD": 592, "amountForeign": 128.0, "desc": "Alipay*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748000490000}, {"id": "19711d06700owgd", "date": "2026-05-26", "storeId": "taobao", "currency": "CNY", "amountTWD": 463, "amountForeign": 100.0, "desc": "Alipay*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748000560000}, {"id": "19711d178700gs1", "date": "2026-05-27", "storeId": "taobao", "currency": "CNY", "amountTWD": 557, "amountForeign": 120.0, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748000630000}, {"id": "19711d289e0ys8n", "date": "2026-05-28", "storeId": "taobao", "currency": "CNY", "amountTWD": 169, "amountForeign": 36.4, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748000700000}, {"id": "19711d39b50mf31", "date": "2026-05-30", "storeId": "taobao", "currency": "CNY", "amountTWD": 376, "amountForeign": 81.0, "desc": "Alipay*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748000770000}, {"id": "19711d4acc0umhh", "date": "2026-05-31", "storeId": "taobao", "currency": "CNY", "amountTWD": 35, "amountForeign": 7.57, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748000840000}, {"id": "19711d5be30sqby", "date": "2026-05-31", "storeId": "taobao", "currency": "CNY", "amountTWD": 2442, "amountForeign": 526.33, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748000910000}, {"id": "19711d6cfa0ztsk", "date": "2026-05-31", "storeId": "taobao", "currency": "CNY", "amountTWD": 2543, "amountForeign": 547.96, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748000980000}, {"id": "19711d7e1106n3z", "date": "2026-05-31", "storeId": "taobao", "currency": "CNY", "amountTWD": 1238, "amountForeign": 266.77, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748001050000}, {"id": "19711d8f280p7bh", "date": "2026-06-01", "storeId": "taobao", "currency": "CNY", "amountTWD": 2528, "amountForeign": 544.87, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748001120000}, {"id": "19711da03f0br0v", "date": "2026-06-01", "storeId": "taobao", "currency": "CNY", "amountTWD": 928, "amountForeign": 200.0, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748001190000}, {"id": "19711db1560orib", "date": "2026-06-01", "storeId": "taobao", "currency": "CNY", "amountTWD": 1840, "amountForeign": 396.55, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748001260000}, {"id": "19711dc26d0xssf", "date": "2026-06-01", "storeId": "taobao", "currency": "CNY", "amountTWD": 928, "amountForeign": 200.0, "desc": "Alipay*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748001330000}, {"id": "19711dd3840d7gk", "date": "2026-06-02", "storeId": "taobao", "currency": "CNY", "amountTWD": 97, "amountForeign": 21.0, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748001400000}, {"id": "19711de49b09g7u", "date": "2026-06-02", "storeId": "taobao", "currency": "CNY", "amountTWD": 88, "amountForeign": 19.0, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748001470000}, {"id": "19711df5b2021ng", "date": "2026-06-02", "storeId": "taobao", "currency": "CNY", "amountTWD": -88, "amountForeign": -19.0, "desc": "ALP*Taobao Shanghai CN (退款)", "status": "received", "note": "退款", "createdAt": 1748001540000}, {"id": "19711e06c90a1rw", "date": "2026-06-04", "storeId": "taobao", "currency": "CNY", "amountTWD": 651, "amountForeign": 140.0, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748001610000}, {"id": "19711e17e00asug", "date": "2026-06-04", "storeId": "taobao", "currency": "CNY", "amountTWD": 1772, "amountForeign": 381.1, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748001680000}, {"id": "19711e28f70yyv6", "date": "2026-06-07", "storeId": "taobao", "currency": "CNY", "amountTWD": 1766, "amountForeign": 378.77, "desc": "ALP*Taobao Shanghai CN", "status": "pending", "note": "", "createdAt": 1748001750000}, {"id": "19711e3a0e0c7bh", "date": "2026-05-27", "storeId": "jingdong", "currency": "CNY", "amountTWD": 3333, "amountForeign": 718.64, "desc": "JD*JINGDONG Beijing CN", "status": "pending", "note": "", "createdAt": 1748001820000}, {"id": "19711e4b250tblq", "date": "2026-06-01", "storeId": "jingdong", "currency": "CNY", "amountTWD": 1302, "amountForeign": 280.55, "desc": "JD*JINGDONG Beijing CN", "status": "pending", "note": "", "createdAt": 1748001890000}, {"id": "19711e5c3c0jzov", "date": "2026-06-01", "storeId": "jingdong", "currency": "CNY", "amountTWD": 5554, "amountForeign": 1197.0, "desc": "JD*JINGDONG Beijing CN", "status": "pending", "note": "", "createdAt": 1748001960000}, {"id": "19711e6d530tu9s", "date": "2026-06-01", "storeId": "jingdong", "currency": "CNY", "amountTWD": 5554, "amountForeign": 1197.0, "desc": "JD*JINGDONG Beijing CN (重複確認)", "status": "pending", "note": "可能為重複或批次", "createdAt": 1748002030000}, {"id": "19711e7e6a04erj", "date": "2026-05-11", "storeId": "panduo", "currency": "CNY", "amountTWD": 527, "amountForeign": 114.38, "desc": "WEIXIN*Panduo platform Shenzhen CN", "status": "pending", "note": "", "createdAt": 1748002100000}, {"id": "19711e8f810pgc8", "date": "2026-05-13", "storeId": "panduo", "currency": "CNY", "amountTWD": 69, "amountForeign": 14.91, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748002170000}, {"id": "19711ea0980l2qt", "date": "2026-05-15", "storeId": "panduo", "currency": "CNY", "amountTWD": 15, "amountForeign": 3.14, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748002240000}, {"id": "19711eb1af02d9y", "date": "2026-05-15", "storeId": "panduo", "currency": "CNY", "amountTWD": 95, "amountForeign": 20.5, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748002310000}, {"id": "19711ec2c606wr1", "date": "2026-05-16", "storeId": "panduo", "currency": "CNY", "amountTWD": 211, "amountForeign": 45.56, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748002380000}, {"id": "19711ed3dd05d9v", "date": "2026-05-16", "storeId": "panduo", "currency": "CNY", "amountTWD": 45, "amountForeign": 9.8, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748002450000}, {"id": "19711ee4f40q8pn", "date": "2026-05-17", "storeId": "panduo", "currency": "CNY", "amountTWD": 87, "amountForeign": 18.8, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748002520000}, {"id": "19711ef60b0mhqz", "date": "2026-05-22", "storeId": "panduo", "currency": "CNY", "amountTWD": 874, "amountForeign": 188.0, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748002590000}, {"id": "19711f07220dk34", "date": "2026-05-22", "storeId": "panduo", "currency": "CNY", "amountTWD": -73, "amountForeign": -15.69, "desc": "WEIXIN*Panduo platform Beijing CN (退款)", "status": "received", "note": "退款", "createdAt": 1748002660000}, {"id": "19711f183905ker", "date": "2026-05-23", "storeId": "panduo", "currency": "CNY", "amountTWD": 41, "amountForeign": 8.78, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748002730000}, {"id": "19711f29500fka1", "date": "2026-05-25", "storeId": "panduo", "currency": "CNY", "amountTWD": 6, "amountForeign": 1.3, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748002800000}, {"id": "19711f3a6708mo4", "date": "2026-05-27", "storeId": "panduo", "currency": "CNY", "amountTWD": 15, "amountForeign": 3.3, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748002870000}, {"id": "19711f4b7e0wt7f", "date": "2026-05-30", "storeId": "panduo", "currency": "CNY", "amountTWD": 11, "amountForeign": 2.46, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748002940000}, {"id": "19711f5c950jcz0", "date": "2026-05-30", "storeId": "panduo", "currency": "CNY", "amountTWD": 328, "amountForeign": 70.92, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748003010000}, {"id": "19711f6dac01foi", "date": "2026-05-30", "storeId": "panduo", "currency": "CNY", "amountTWD": 26, "amountForeign": 5.67, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748003080000}, {"id": "19711f7ec3090oz", "date": "2026-05-30", "storeId": "panduo", "currency": "CNY", "amountTWD": 23, "amountForeign": 4.95, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748003150000}, {"id": "19711f8fda0vpnn", "date": "2026-05-30", "storeId": "panduo", "currency": "CNY", "amountTWD": 69, "amountForeign": 14.88, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748003220000}, {"id": "19711fa0f10k759", "date": "2026-06-01", "storeId": "panduo", "currency": "CNY", "amountTWD": 1907, "amountForeign": 410.97, "desc": "WEIXIN*Jingdong Mall p Beijing CN", "status": "pending", "note": "", "createdAt": 1748003290000}, {"id": "19711fb20803776", "date": "2026-06-02", "storeId": "panduo", "currency": "CNY", "amountTWD": 46, "amountForeign": 9.9, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748003360000}, {"id": "19711fc31f0nkwz", "date": "2026-06-02", "storeId": "panduo", "currency": "CNY", "amountTWD": 125, "amountForeign": 26.88, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748003430000}, {"id": "19711fd4360ejg2", "date": "2026-06-03", "storeId": "panduo", "currency": "CNY", "amountTWD": -1904, "amountForeign": -410.97, "desc": "WEIXIN*Jingdong Mall p Beijing CN (退款)", "status": "received", "note": "退款", "createdAt": 1748003500000}, {"id": "19711fe54d03ehc", "date": "2026-06-04", "storeId": "panduo", "currency": "CNY", "amountTWD": 209, "amountForeign": 45.0, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748003570000}, {"id": "19711ff6640o280", "date": "2026-06-04", "storeId": "panduo", "currency": "CNY", "amountTWD": 36, "amountForeign": 7.85, "desc": "WEIXIN*Panduo platform Beijing CN", "status": "pending", "note": "", "createdAt": 1748003640000}, {"id": "197120077b0ngop", "date": "2026-06-04", "storeId": "panduo", "currency": "CNY", "amountTWD": -211, "amountForeign": -45.56, "desc": "WEIXIN*Panduo platform Beijing CN (退款)", "status": "received", "note": "退款", "createdAt": 1748003710000}, {"id": "19712018920cx2e", "date": "2026-05-20", "storeId": "coupang", "currency": "TWD", "amountTWD": 59, "amountForeign": 0, "desc": "連加*LINEPAY*CouPANg", "status": "pending", "note": "", "createdAt": 1748003780000}, {"id": "19712029a9006l5", "date": "2026-05-23", "storeId": "coupang", "currency": "TWD", "amountTWD": 340, "amountForeign": 0, "desc": "連加*連加*Coupang", "status": "pending", "note": "", "createdAt": 1748003850000}, {"id": "1971203ac00funt", "date": "2026-05-24", "storeId": "coupang", "currency": "TWD", "amountTWD": 1042, "amountForeign": 0, "desc": "連加*連加*Coupang", "status": "pending", "note": "", "createdAt": 1748003920000}, {"id": "1971204bd705v5m", "date": "2026-05-29", "storeId": "coupang", "currency": "TWD", "amountTWD": -340, "amountForeign": 0, "desc": "連加*連加*Coupang (退款)", "status": "received", "note": "退款", "createdAt": 1748003990000}, {"id": "1971205cee0puc7", "date": "2026-06-03", "storeId": "coupang", "currency": "TWD", "amountTWD": 146, "amountForeign": 0, "desc": "COUPANG", "status": "pending", "note": "", "createdAt": 1748004060000}, {"id": "1971206e050zcij", "date": "2026-06-03", "storeId": "coupang", "currency": "TWD", "amountTWD": 109, "amountForeign": 0, "desc": "COUPANG", "status": "pending", "note": "", "createdAt": 1748004130000}, {"id": "1971207f1c0ez3h", "date": "2026-06-05", "storeId": "coupang", "currency": "TWD", "amountTWD": 59, "amountForeign": 0, "desc": "酷澎WOW會員訂閱月費", "status": "received", "note": "月費", "createdAt": 1748004200000}, {"id": "19712090330mea2", "date": "2026-05-11", "storeId": "line_gift", "currency": "TWD", "amountTWD": 50, "amountForeign": 0, "desc": "連加*LINE禮物_E", "status": "received", "note": "", "createdAt": 1748004270000}, {"id": "197120a14a03ofi", "date": "2026-05-13", "storeId": "line_gift", "currency": "TWD", "amountTWD": 100, "amountForeign": 0, "desc": "連加*LINE禮物_E", "status": "received", "note": "", "createdAt": 1748004340000}, {"id": "197120b261050x9", "date": "2026-05-14", "storeId": "line_gift", "currency": "TWD", "amountTWD": 980, "amountForeign": 0, "desc": "連加*LINE禮物 S", "status": "received", "note": "", "createdAt": 1748004410000}, {"id": "197120c3780k7zm", "date": "2026-05-14", "storeId": "line_gift", "currency": "TWD", "amountTWD": 980, "amountForeign": 0, "desc": "連加*LINE禮物 S", "status": "received", "note": "", "createdAt": 1748004480000}, {"id": "197120d48f0wv76", "date": "2026-05-14", "storeId": "line_gift", "currency": "TWD", "amountTWD": 980, "amountForeign": 0, "desc": "連加*LINE禮物 S", "status": "received", "note": "", "createdAt": 1748004550000}, {"id": "197120e5a60j4yp", "date": "2026-05-14", "storeId": "line_gift", "currency": "TWD", "amountTWD": 50, "amountForeign": 0, "desc": "連支*LINE禮物_E", "status": "received", "note": "", "createdAt": 1748004620000}, {"id": "197120f6bd03zp6", "date": "2026-05-16", "storeId": "line_gift", "currency": "TWD", "amountTWD": 50, "amountForeign": 0, "desc": "連支*LINE禮物_E", "status": "received", "note": "", "createdAt": 1748004690000}, {"id": "19712107d40es6k", "date": "2026-06-02", "storeId": "line_gift", "currency": "TWD", "amountTWD": 60, "amountForeign": 0, "desc": "連支*LINE禮物_E", "status": "received", "note": "", "createdAt": 1748004760000}, {"id": "19712118eb0m1yv", "date": "2026-05-14", "storeId": "agoda", "currency": "TWD", "amountTWD": 4053, "amountForeign": 0, "desc": "AGODA.COM NEWCZ LCT Internet SG", "status": "received", "note": "", "createdAt": 1748004830000}, {"id": "1971212a020j8sa", "date": "2026-05-16", "storeId": "kuoyu", "currency": "TWD", "amountTWD": 240, "amountForeign": 0, "desc": "連支*酷遊天股份有限公", "status": "received", "note": "", "createdAt": 1748004900000}, {"id": "1971213b190s29v", "date": "2026-05-16", "storeId": "kuoyu", "currency": "TWD", "amountTWD": 369, "amountForeign": 0, "desc": "連支*酷遊天股份有限公", "status": "received", "note": "", "createdAt": 1748004970000}, {"id": "1971214c300su85", "date": "2026-05-16", "storeId": "kuoyu", "currency": "TWD", "amountTWD": 323, "amountForeign": 0, "desc": "連支*酷遊天股份有限公", "status": "received", "note": "", "createdAt": 1748005040000}, {"id": "1971215d470e5i2", "date": "2026-05-12", "storeId": "google_svc", "currency": "TWD", "amountTWD": 165, "amountForeign": 0, "desc": "GOOGLE*LINE CALLS MES SUPPORT", "status": "received", "note": "", "createdAt": 1748005110000}, {"id": "1971216e5e0zmgm", "date": "2026-05-12", "storeId": "google_svc", "currency": "TWD", "amountTWD": 2, "amountForeign": 0, "desc": "GOOGLE*LINE CALLS MES", "status": "received", "note": "", "createdAt": 1748005180000}, {"id": "1971217f750fb5j", "date": "2026-05-16", "storeId": "insurance", "currency": "TWD", "amountTWD": 330, "amountForeign": 0, "desc": "富邦產物保險股份有限公司", "status": "received", "note": "", "createdAt": 1748005250000}, {"id": "197121908c0lmcp", "date": "2026-05-04", "storeId": "yahoo_shop", "currency": "TWD", "amountTWD": -1180, "amountForeign": 0, "desc": "連加*Yahoo購物中 (退款)", "status": "received", "note": "退款", "createdAt": 1748005320000}, {"id": "197121a1a30bhxw", "date": "2026-05-04", "storeId": "yahoo_shop", "currency": "TWD", "amountTWD": -1303, "amountForeign": 0, "desc": "連加*Yahoo購物中 (退款)", "status": "received", "note": "退款", "createdAt": 1748005390000}, {"id": "197121b2ba0cwxz", "date": "2026-05-23", "storeId": "shrimp", "currency": "TWD", "amountTWD": 200, "amountForeign": 0, "desc": "樂購蝦皮－sir1217", "status": "received", "note": "", "createdAt": 1748005460000}, {"id": "197121c3d10h5sx", "date": "2026-05-27", "storeId": "shrimp", "currency": "TWD", "amountTWD": -499, "amountForeign": 0, "desc": "樂購蝦皮－黛安芬國際股份有限公司 (退款)", "status": "received", "note": "退款", "createdAt": 1748005530000}, {"id": "197121d4e80o7eq", "date": "2026-05-24", "storeId": "local_tw", "currency": "TWD", "amountTWD": 75, "amountForeign": 0, "desc": "MA-台灣普客二四股份淡水中山北", "status": "received", "note": "交通/停車", "createdAt": 1748005600000}, {"id": "197121e5ff0mjd2", "date": "2026-05-30", "storeId": "local_tw", "currency": "TWD", "amountTWD": 100, "amountForeign": 0, "desc": "A-being sober i", "status": "received", "note": "", "createdAt": 1748005670000}, {"id": "197121f71605h4k", "date": "2026-05-30", "storeId": "local_tw", "currency": "TWD", "amountTWD": 600, "amountForeign": 0, "desc": "A-Fake Sober", "status": "received", "note": "", "createdAt": 1748005740000}, {"id": "197122082d0pqje", "date": "2026-05-27", "storeId": "agoda", "currency": "TWD", "amountTWD": -80, "amountForeign": 0, "desc": "GTF Korea Galway IE (退款)", "status": "received", "note": "退款", "createdAt": 1748005810000}];
+
+  // Embed data from xlsx
+  const importedOrders = [
+  {
+    "id": "19ecb33cfef55ab",
+    "date": "2026-05-13",
+    "storeId": "hyundai",
+    "currency": "USD",
+    "amountTWD": 5453,
+    "amountForeign": 172.75,
+    "desc": "HyundaiDFS 0221798830 KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872000000
+  },
+  {
+    "id": "19ecb33cfef7w5d",
+    "date": "2026-05-15",
+    "storeId": "hyundai",
+    "currency": "USD",
+    "amountTWD": 1413,
+    "amountForeign": 44.81,
+    "desc": "HyundaiDFS 0221798830 KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872060000
+  },
+  {
+    "id": "19ecb33cfeftxtl",
+    "date": "2026-05-20",
+    "storeId": "hyundai",
+    "currency": "USD",
+    "amountTWD": 3287,
+    "amountForeign": 103.69,
+    "desc": "HyundaiDFS 0221798830 KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872120000
+  },
+  {
+    "id": "19ecb33cfef55dh",
+    "date": "2026-05-20",
+    "storeId": "hyundai",
+    "currency": "USD",
+    "amountTWD": 900,
+    "amountForeign": 28.4,
+    "desc": "HyundaiDFS 0221798830 KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872180000
+  },
+  {
+    "id": "19ecb33cfeftc5g",
+    "date": "2026-05-20",
+    "storeId": "hyundai",
+    "currency": "USD",
+    "amountTWD": 1051,
+    "amountForeign": 33.29,
+    "desc": "HyundaiDFS 0221798830 KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872240000
+  },
+  {
+    "id": "19ecb33cfef9lbl",
+    "date": "2026-05-20",
+    "storeId": "hyundai",
+    "currency": "USD",
+    "amountTWD": 2927,
+    "amountForeign": 92.67,
+    "desc": "HyundaiDFS 0221798830 KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872300000
+  },
+  {
+    "id": "19ecb33cfefaz48",
+    "date": "2026-05-20",
+    "storeId": "hyundai",
+    "currency": "USD",
+    "amountTWD": -2274,
+    "amountForeign": -71.2,
+    "desc": "HyundaiDFS SEOUL KR",
+    "status": "received",
+    "note": "退刷",
+    "createdAt": 1747872360000
+  },
+  {
+    "id": "19ecb33cfef1vi5",
+    "date": "2026-05-13",
+    "storeId": "shinsegae",
+    "currency": "KRW",
+    "amountTWD": 9164,
+    "amountForeign": 427405,
+    "desc": "KCP_SHINSEGAE DUTY FREE_KSEOUL KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872420000
+  },
+  {
+    "id": "19ecb33cfefzdy0",
+    "date": "2026-05-18",
+    "storeId": "shinsegae",
+    "currency": "KRW",
+    "amountTWD": 2178,
+    "amountForeign": 102934,
+    "desc": "KCP_SHINSEGAE DUTY FREE_KSEOUL KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872480000
+  },
+  {
+    "id": "19ecb33cfefcuvm",
+    "date": "2026-05-19",
+    "storeId": "shinsegae",
+    "currency": "KRW",
+    "amountTWD": 1302,
+    "amountForeign": 61551,
+    "desc": "KCP_SHINSEGAE DUTY FREE_KSEOUL KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872540000
+  },
+  {
+    "id": "19ecb33cfefhyyv",
+    "date": "2026-05-20",
+    "storeId": "shinsegae",
+    "currency": "KRW",
+    "amountTWD": 822,
+    "amountForeign": 38562,
+    "desc": "KCP_SHINSEGAE DUTY FREE_KSEOUL KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872600000
+  },
+  {
+    "id": "19ecb33cfefyg9z",
+    "date": "2026-05-20",
+    "storeId": "shinsegae",
+    "currency": "KRW",
+    "amountTWD": 3263,
+    "amountForeign": 153172,
+    "desc": "KCP_SHINSEGAE DUTY FREE_KSEOUL KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872660000
+  },
+  {
+    "id": "19ecb33cfefuwuy",
+    "date": "2026-05-20",
+    "storeId": "shinsegae",
+    "currency": "KRW",
+    "amountTWD": 695,
+    "amountForeign": 32623,
+    "desc": "KCP_SHINSEGAE DUTY FREE_KSEOUL KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872720000
+  },
+  {
+    "id": "19ecb33cfefryh2",
+    "date": "2026-05-15",
+    "storeId": "lotte",
+    "currency": "USD",
+    "amountTWD": 1823,
+    "amountForeign": 57.8,
+    "desc": "KRP_LotteDFS 0221798830 KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872780000
+  },
+  {
+    "id": "19ecb33cfef62iq",
+    "date": "2026-05-18",
+    "storeId": "lotte",
+    "currency": "USD",
+    "amountTWD": 1681,
+    "amountForeign": 53.26,
+    "desc": "KRP_LotteDFS 0221798830 KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872840000
+  },
+  {
+    "id": "19ecb33cfeftceh",
+    "date": "2026-05-18",
+    "storeId": "lotte",
+    "currency": "KRW",
+    "amountTWD": 1251,
+    "amountForeign": 59100,
+    "desc": "LINEPAY*LOTTESHOPPING SEOUL KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872900000
+  },
+  {
+    "id": "19ecb33cfefzvwm",
+    "date": "2026-05-18",
+    "storeId": "lotte",
+    "currency": "KRW",
+    "amountTWD": 882,
+    "amountForeign": 41700,
+    "desc": "LINEPAY*LOTTESHOPPING SEOUL KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747872960000
+  },
+  {
+    "id": "19ecb33cfef8of5",
+    "date": "2026-05-20",
+    "storeId": "lotte",
+    "currency": "USD",
+    "amountTWD": 370,
+    "amountForeign": 11.7,
+    "desc": "KRP_LotteDFS 0221798830 KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747873020000
+  },
+  {
+    "id": "19ecb33cfefqm1o",
+    "date": "2026-05-20",
+    "storeId": "shilla_main",
+    "currency": "KRW",
+    "amountTWD": 1444,
+    "amountForeign": 68192,
+    "desc": "THE SHILLA DUTYFREE 0216881110 KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747873080000
+  },
+  {
+    "id": "19ecb33cfefcgf7",
+    "date": "2026-05-20",
+    "storeId": "shilla_main",
+    "currency": "KRW",
+    "amountTWD": 2248,
+    "amountForeign": 105537,
+    "desc": "THE SHILLA DUTYFREE 0216881110 KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747873140000
+  },
+  {
+    "id": "19ecb33cfef6r1g",
+    "date": "2026-05-20",
+    "storeId": "shilla_main",
+    "currency": "KRW",
+    "amountTWD": 1986,
+    "amountForeign": 93225,
+    "desc": "THE SHILLA DUTYFREE 0216881110 KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747873200000
+  },
+  {
+    "id": "19ecb33cfef6b1m",
+    "date": "2026-05-20",
+    "storeId": "shilla_main",
+    "currency": "KRW",
+    "amountTWD": 397,
+    "amountForeign": 18762,
+    "desc": "THE SHILLA DUTYFREE 0216881110 KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747873260000
+  },
+  {
+    "id": "19ecb33cfefgxpc",
+    "date": "2026-05-20",
+    "storeId": "ipark_shilla",
+    "currency": "KRW",
+    "amountTWD": 351,
+    "amountForeign": 16492,
+    "desc": "I-PARK SHILLA DUTY FREE SEOUL KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747873320000
+  },
+  {
+    "id": "19ecb33cfefotj8",
+    "date": "2026-05-20",
+    "storeId": "ipark_shilla",
+    "currency": "KRW",
+    "amountTWD": 5504,
+    "amountForeign": 258344,
+    "desc": "I-PARK SHILLA DUTY FREE SEOUL KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747873380000
+  },
+  {
+    "id": "19ecb33cfeftgku",
+    "date": "2026-05-20",
+    "storeId": "ipark_shilla",
+    "currency": "KRW",
+    "amountTWD": 239,
+    "amountForeign": 11200,
+    "desc": "I-PARK SHILLA DUTY FREE SEOUL KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747873440000
+  },
+  {
+    "id": "19ecb33cfefg7vq",
+    "date": "2026-05-18",
+    "storeId": "olive_young",
+    "currency": "KRW",
+    "amountTWD": 146,
+    "amountForeign": 6900,
+    "desc": "LINEPAY*OLIVE YOUNG SEOUL KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747873500000
+  },
+  {
+    "id": "19ecb33cff0stun",
+    "date": "2026-05-18",
+    "storeId": "lottemart",
+    "currency": "KRW",
+    "amountTWD": 881,
+    "amountForeign": 41640,
+    "desc": "LINEPAY*LOTTEMART SEOUL KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747873560000
+  },
+  {
+    "id": "19ecb33cff0dtfa",
+    "date": "2026-05-17",
+    "storeId": "other",
+    "currency": "KRW",
+    "amountTWD": 144,
+    "amountForeign": 6800,
+    "desc": "LINEPAY*CU Seoul KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747873620000
+  },
+  {
+    "id": "19ecb33cff098ur",
+    "date": "2026-05-19",
+    "storeId": "other",
+    "currency": "KRW",
+    "amountTWD": 182,
+    "amountForeign": 8600,
+    "desc": "LINEPAY*CU Seoul KR",
+    "status": "pending",
+    "note": "",
+    "createdAt": 1747873680000
+  }
+];
+  const allOrders = [...importedOrders, ...nonDutyFreeOrders];
+  localStorage.setItem('korea_proxy_orders_v1', JSON.stringify(allOrders));
+  orders = allOrders;
+  showToast('已自動載入 ' + allOrders.length + ' 筆進貨記錄 ✓');
+}
+
+// ══════════════════════════════════
+//  START
+// ══════════════════════════════════
+init();
+</script>
+</body>
+</html>
